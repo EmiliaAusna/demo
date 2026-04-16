@@ -1,0 +1,19 @@
+spring:
+    application:
+      name: demo
+    profiles:
+      active: dev
+name: zjh
+person:
+  name: ${name}
+  age: 20
+#对象行内写法
+person1: {name: zxd,age: 26}
+address:
+  - Beijing
+  - shanghai
+#数组行内写法
+address1: [Beijing,Shanghai]
+#纯量
+msg1: 'hello /n world' #不会识别转义符，原样输出
+msg2: "hello /n world" #会识别转义符
