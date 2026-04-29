@@ -1,0 +1,73 @@
+# ==========================================
+# yml多文档配置方式
+# ==========================================
+
+# Actuator 监控通用配置（所有环境共用）
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*" # 开发环境可暴露所有，生产环境建议在下方环境块中覆盖
+  endpoint:
+     health:
+       show-details: always  # 始终展示健康详情
+     env:
+       show-values: always
+     configprops:
+       show-values: always
+spring:
+  profiles:
+    active: dev
+name: zjh
+person:
+  name: ${name}
+  age: 20
+#对象行内写法
+person1: {name: zxd,age: 26}
+address:
+  - Beijing
+  - shanghai
+#数组行内写法
+address1: [Beijing,Shanghai]
+#纯量
+msg1: 'hello /n world' #不会识别转义符，原样输出
+msg2: "hello /n world" #会识别转义符
+---
+# 开发环境：保持主配置的全量暴露即可，无需额外修改
+spring:
+  config:
+    activate:
+      on-profile: dev
+server:
+  port: 8081
+---
+# 生产环境：覆盖主配置，只暴露必要端点，安全加固
+spring:
+  config:
+    activate:
+      on-profile: prod
+server:
+  port: 8082
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,configprops
+      base-path: /internal-monitor # 自定义监控路径，降低被扫描风险
+  endpoint:
+    health:
+      show-details: when_authorized
+    env:
+      show-values: when_authorized
+      keys-to-sanitize: password,secret,key,token,private-key,access-key # 敏感信息脱敏
+    configprops:
+      show-values: when_authorized
+      keys-to-sanitize: password,secret,key,token,private-key,access-key
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+server:
+  port: 8083
+---
